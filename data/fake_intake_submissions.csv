@@ -1,0 +1,7 @@
+submission_id,first_name,last_name,personal_email,start_date,department,title,employment_type,work_arrangement,location,manager_email,laptop_needed,force_hris_error,notes,data_status
+SUB-01,Priya,Shah,priya.shah.demo@example.com,2026-01-12,Engineering,Software Engineer,full_time,office,San Francisco,alex.chen@fake-cedar.example,yes,no,"Happy path, FTE engineer with a laptop.","FAKE — synthetic demo row, not a real person"
+SUB-02,Sam,Okonkwo,sam.okonkwo.demo@example.com,2026-01-12,Sales,Account Executive,full_time,hybrid,New York,elena.vasquez@fake-cedar.example,yes,no,"Sales hire, hybrid.","FAKE — synthetic demo row, not a real person"
+SUB-03,Riley,Nguyen,riley.nguyen.demo@example.com,2026-01-14,Engineering,Software Engineer,contractor,remote,,alex.chen@fake-cedar.example,yes,no,"Contractor, remote, still needs a laptop.","FAKE — synthetic demo row, not a real person"
+SUB-04,Morgan,Patel,,2026-01-20,Research,Research Assistant,full_time,office,San Francisco,,yes,no,Missing personal email — should fail validation.,"FAKE — synthetic demo row, not a real person"
+SUB-05,Chris,Alvarez,chris.alvarez.demo@example.com,2026-01-19,Finance,Finance Analyst,full_time,remote,,dana.brooks@fake-cedar.example,no,no,Laptop not needed — skip the MDM ticket.,"FAKE — synthetic demo row, not a real person"
+SUB-06,Avery,Brooks,avery.brooks.demo@example.com,2026-01-12,Engineering,Engineering Manager,full_time,hybrid,Seattle,alex.chen@fake-cedar.example,yes,yes,Simulated HRIS failure so the error path can be demoed.,"FAKE — synthetic demo row, not a real person"

@@ -1,0 +1,2 @@
+# Python 3.11+ standard library only, for the local simulator and tests.
+# Importing the n8n JSON into n8n does not use this file.

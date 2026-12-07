@@ -1,0 +1,729 @@
+{
+  "name": "New Hire Intake \u2014 form to HRIS, IT, welcome email (DEMO)",
+  "nodes": [
+    {
+      "id": "2095aa91-41c5-5993-806d-9d06de8146d4",
+      "name": "Sticky Note \u2014 read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        200
+      ],
+      "parameters": {
+        "content": "## New-hire intake (DEMO)\n\nThis workflow is a **portfolio draft**.\nAll URLs, credentials, and sample people are fake (`fake-cedar.example`).\nDo not point it at a production HRIS until you replace the placeholders and review every message.\n\nFlow: form/webhook \u2192 validate \u2192 create HRIS profile \u2192 IT ticket \u2192 optional laptop ticket \u2192 welcome email \u2192 Slack note to the manager.\nFailures notify People ops and still return a webhook response.",
+        "height": 420,
+        "width": 300,
+        "color": 7
+      }
+    },
+    {
+      "id": "0adc43f4-4171-55b3-8e80-7d06f4de5028",
+      "name": "Intake Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-hire-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "f62c4381-e6f3-5d26-a6f0-88d2e14db7c1"
+    },
+    {
+      "id": "bbb20f93-0d74-50ce-899f-1cd50d0f456e",
+      "name": "Normalize Intake",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6baba1f7-c8dd-563f-a7af-b1e98a9df580",
+              "name": "first_name",
+              "value": "={{ $json.first_name || $json['First name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "26765aa4-74b4-5ff5-9bff-111b02791b8f",
+              "name": "last_name",
+              "value": "={{ $json.last_name || $json['Last name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "c01838b8-4926-503a-a01b-32aade62a506",
+              "name": "personal_email",
+              "value": "={{ $json.personal_email || $json['Personal email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "81f6ad66-e76c-5633-a2ae-7eeb1e469cc6",
+              "name": "start_date",
+              "value": "={{ $json.start_date || $json['Start date'] }}",
+              "type": "string"
+            },
+            {
+              "id": "3d259f49-02c9-554f-95d6-31c574ba907a",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "0eed7783-d2d6-5f96-8207-cdd003f3bfcc",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "e676e39f-c9f5-5124-ae09-566743b381af",
+              "name": "employment_type",
+              "value": "={{ $json.employment_type || 'full_time' }}",
+              "type": "string"
+            },
+            {
+              "id": "78038e90-ce5c-5454-9f7a-71acfc0a89f8",
+              "name": "work_arrangement",
+              "value": "={{ $json.work_arrangement || 'office' }}",
+              "type": "string"
+            },
+            {
+              "id": "dcb4d778-6cc6-5609-896a-e07227b71eaa",
+              "name": "location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "dd995a4e-316f-5221-b660-2c0db53d55a8",
+              "name": "manager_email",
+              "value": "={{ $json.manager_email }}",
+              "type": "string"
+            },
+            {
+              "id": "f74c8037-b8fb-5f86-9da9-cbd5d65fb328",
+              "name": "laptop_needed",
+              "value": "={{ $json.laptop_needed }}",
+              "type": "boolean"
+            },
+            {
+              "id": "c147161c-1740-5dab-8cdc-4b03912051f2",
+              "name": "force_hris_error",
+              "value": "={{ $json.force_hris_error }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3a6aed9c-101e-56dc-bddd-1df3f3a95269",
+      "name": "Intake Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d9545558-cc6e-5f39-9b11-9b8dd7bef629",
+              "leftValue": "={{ $json.first_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9c4625f5-965a-5ee4-97e4-58b49a7cc999",
+              "leftValue": "={{ $json.last_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "47541933-23da-524d-9ee0-a685bfea22ad",
+              "leftValue": "={{ $json.personal_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "af910f86-b528-5069-af3c-c107ec1a6c66",
+              "leftValue": "={{ $json.start_date }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "24855d2c-2767-595b-bd21-9f7dfed1b091",
+              "leftValue": "={{ $json.department }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2dbb59cc-79e4-5f5c-9f71-8ad80b165070",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "19bf32ce-6d18-583e-aaeb-6085d405d78d",
+      "name": "Notify Invalid Intake",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        740,
+        260
+      ],
+      "parameters": {
+        "fromEmail": "people-ops@fake-cedar.example",
+        "toEmail": "people-ops@fake-cedar.example",
+        "subject": "Intake form incomplete \u2014 needs a human",
+        "text": "An intake submission was missing required fields.\n\nPayload:\n{{ JSON.stringify($json, null, 2) }}\n\nDRAFT / demo. Addresses are fake.",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "PLACEHOLDER_SMTP",
+          "name": "SMTP (set me)"
+        }
+      }
+    },
+    {
+      "id": "d498b5cb-e168-5118-9c75-7f861131bfda",
+      "name": "Respond Invalid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        260
+      ],
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: 'validation_failed', message: 'Missing required fields. People ops has been notified.' }) }}"
+      }
+    },
+    {
+      "id": "69164db6-5c98-546e-ad79-ad78bbf74100",
+      "name": "Create HRIS Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.fake-cedar.example/hris/employees",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ first_name: $json.first_name, last_name: $json.last_name, personal_email: $json.personal_email, start_date: $json.start_date, department: $json.department, title: $json.title, employment_type: $json.employment_type, work_arrangement: $json.work_arrangement, location: $json.location, manager_email: $json.manager_email, laptop_needed: $json.laptop_needed, source: 'intake_form' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PLACEHOLDER_HRIS",
+          "name": "HRIS API (set me)"
+        }
+      }
+    },
+    {
+      "id": "43370cf8-80a0-5434-8802-476bd59aa020",
+      "name": "Merge HRIS Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e4578bf-ffb2-573a-bcd7-6d88a4dd45c7",
+              "name": "hris_ok",
+              "value": "={{ $json.statusCode === 200 || $json.statusCode === 201 }}",
+              "type": "boolean"
+            },
+            {
+              "id": "d0fb9e11-7db9-5b3d-8d70-b2681126c0c3",
+              "name": "employee_id",
+              "value": "={{ $json.body && $json.body.employee_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b2ab4fe4-64fe-5ebe-9b7a-681448403faf",
+              "name": "hris_status",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "2bbffa00-e229-53ea-95d6-167e6ac2546b",
+      "name": "HRIS Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "062cbede-8363-529c-bfdf-1e41ddceda7a",
+              "leftValue": "={{ $json.hris_ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "28c170a7-77a5-566b-a288-547329fa1688",
+      "name": "Notify HRIS Failure",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1460,
+        260
+      ],
+      "parameters": {
+        "fromEmail": "people-ops@fake-cedar.example",
+        "toEmail": "people-ops@fake-cedar.example",
+        "subject": "HRIS create failed for {{ $json.first_name }} {{ $json.last_name }}",
+        "text": "The HRIS POST to https://api.fake-cedar.example/hris/employees did not succeed.\nStatus: {{ $json.hris_status }}\nEmail: {{ $json.personal_email }}\n\nDo not retry automatically without checking for a duplicate profile.\n\nDRAFT / demo.",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "PLACEHOLDER_SMTP",
+          "name": "SMTP (set me)"
+        }
+      }
+    },
+    {
+      "id": "e041ed68-e750-5489-9764-2fc79808e05c",
+      "name": "Respond HRIS Failure",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        260
+      ],
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: 'hris_failed', status: $json.hris_status }) }}"
+      }
+    },
+    {
+      "id": "5b5e328d-a5f4-5f54-bb0b-34c5389833de",
+      "name": "Create IT Ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.fake-cedar.example/jira/issue",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ project: 'ITONB', summary: 'New hire provisioning \u2014 ' + $json.first_name + ' ' + $json.last_name + ' (' + $json.employee_id + ')', description: 'Start date: ' + $json.start_date + '\\nDepartment: ' + $json.department + '\\nTitle: ' + $json.title + '\\nArrangement: ' + $json.work_arrangement + '\\nLaptop needed: ' + $json.laptop_needed, issuetype: 'Task' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PLACEHOLDER_JIRA",
+          "name": "Jira API (set me)"
+        }
+      }
+    },
+    {
+      "id": "0891bd83-d900-5f39-920e-7e0ee87dac37",
+      "name": "Laptop Needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1700,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "72134953-df99-5142-b477-78c68386016e",
+              "leftValue": "={{ $json.laptop_needed === true || $json.laptop_needed === 'yes' || $json.laptop_needed === 'true' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1c1e0793-5710-590b-a420-ef746f8f9fce",
+      "name": "Create Laptop / MDM Ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1940,
+        -160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.fake-cedar.example/jira/issue",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ project: 'ITONB', summary: 'Laptop + MDM \u2014 ' + $json.first_name + ' ' + $json.last_name, description: 'Enroll in MDM / Apple Business Manager and ship or stage before ' + $json.start_date + '. Arrangement: ' + $json.work_arrangement + '. Location: ' + ($json.location || 'remote') + '.', issuetype: 'Task' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PLACEHOLDER_JIRA",
+          "name": "Jira API (set me)"
+        }
+      }
+    },
+    {
+      "id": "8f5228fc-5ad1-58df-814f-db4305b2778f",
+      "name": "Send Welcome Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2180,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "people-ops@fake-cedar.example",
+        "toEmail": "={{ $json.personal_email }}",
+        "subject": "Welcome \u2014 your first day is {{ $json.start_date }}",
+        "text": "Hi {{ $json.first_name }},\n\nWe received your intake form and opened your onboarding profile. Your start date is {{ $json.start_date }}. You will get a more detailed first-day note later this week.\n\nIf anything about equipment or work location is wrong, just reply.\n\nWelcome,\nPeople Operations\n\nDRAFT / demo. This address is fake in the bundled sample.",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "PLACEHOLDER_SMTP",
+          "name": "SMTP (set me)"
+        }
+      }
+    },
+    {
+      "id": "e5c80e2b-a13a-5ba2-a9ac-32aa0e51169b",
+      "name": "Slack Manager",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#people-ops-onboarding"
+        },
+        "text": "New hire intake complete: {{ $json.first_name }} {{ $json.last_name }} starts {{ $json.start_date }} as {{ $json.title }} ({{ $json.department }}). HRIS id: {{ $json.employee_id }}. Manager: {{ $json.manager_email || 'TBD' }}.",
+        "otherOptions": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "PLACEHOLDER_SLACK",
+          "name": "Slack (set me)"
+        }
+      }
+    },
+    {
+      "id": "4de404bf-b07e-5f1f-ae73-4e091dcb9c17",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2660,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, employee_id: $json.employee_id, next: 'IT and welcome steps were opened. This is a demo workflow.' }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Intake": {
+      "main": [
+        [
+          {
+            "node": "Intake Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intake Valid?": {
+      "main": [
+        [
+          {
+            "node": "Create HRIS Profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Invalid Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Invalid Intake": {
+      "main": [
+        [
+          {
+            "node": "Respond Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create HRIS Profile": {
+      "main": [
+        [
+          {
+            "node": "Merge HRIS Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge HRIS Result": {
+      "main": [
+        [
+          {
+            "node": "HRIS Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HRIS Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Create IT Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify HRIS Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify HRIS Failure": {
+      "main": [
+        [
+          {
+            "node": "Respond HRIS Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create IT Ticket": {
+      "main": [
+        [
+          {
+            "node": "Laptop Needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Laptop Needed?": {
+      "main": [
+        [
+          {
+            "node": "Create Laptop / MDM Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Welcome Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Laptop / MDM Ticket": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome Email": {
+      "main": [
+        [
+          {
+            "node": "Slack Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Manager": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "",
+    "timezone": "America/Los_Angeles"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "DEMO / portfolio workflow. All credentials and URLs are placeholders. Sample data is fake."
+  },
+  "tags": [
+    {
+      "name": "demo"
+    },
+    {
+      "name": "onboarding"
+    },
+    {
+      "name": "synthetic-data"
+    }
+  ]
+}
